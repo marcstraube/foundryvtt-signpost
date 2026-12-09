@@ -1,0 +1,14 @@
+# Local configuration and runtime data
+/config.json
+/state.json
+/public/status.json
+/public/*.tmp
+
+# Your own logo, stylesheet and images (see README: "Customising")
+/public/custom/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+node_modules/

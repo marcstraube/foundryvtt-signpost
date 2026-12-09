@@ -1,0 +1,54 @@
+# foundryvtt-signpost collector
+#
+# Install:
+#   useradd --system --user-group --no-create-home --shell /usr/sbin/nologin signpost
+#   cp deploy/foundryvtt-signpost.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now foundryvtt-signpost
+#
+# Adjust the paths below if you installed somewhere else than /opt.
+
+[Unit]
+Description=foundryvtt-signpost collector
+Documentation=https://github.com/marcstraube/foundryvtt-signpost
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=signpost
+Group=signpost
+ExecStart=/usr/bin/node /opt/foundryvtt-signpost/collector/collector.mjs --config /etc/foundryvtt-signpost/config.json
+Restart=on-failure
+RestartSec=10
+
+# Creates /var/lib/foundryvtt-signpost (owned by "signpost", readable by the
+# web server). Point "output" and "stateFile" in config.json there.
+StateDirectory=foundryvtt-signpost
+StateDirectoryMode=0755
+UMask=0022
+
+# Hardening: the collector only needs outgoing HTTPS and its state directory.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

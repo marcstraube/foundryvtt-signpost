@@ -1,0 +1,37 @@
+/*
+ * Theme: Night — dark grid of equal cards, close to Foundry's own look.
+ * Copy this file to create your own theme, or override the variables
+ * in a custom.css.
+ */
+
+:root {
+  --bg: #0e1117;
+  --surface: #161b24;
+  --surface-2: #1d2430;
+  --border: #262e3b;
+  --text: #e6e9ef;
+  --text-muted: #9aa3b2;
+  --accent: #f07b3f;
+  --accent-contrast: #1a0f07;
+  --ok: #4ade80;
+  --warn: #e7b56a;
+  --off: #6f7888;
+
+  --font-body: "Signika", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --page-width: 1180px;
+  --card-min: 320px;
+}
+
+.site-header { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+
+.card--featured { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* The facts grid shows the session, so only the status badge is shown. */
+.badge--session { display: none; }
+.badge { background: transparent; padding: 0; font-weight: 500; font-size: 0.9375rem; }
+.badge--admin { color: var(--warn); }

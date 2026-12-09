@@ -1,0 +1,121 @@
+/*
+ * Theme: Tavern — warm and dark, serif headlines. The featured world
+ * becomes a large hero, all others follow as cards below.
+ */
+
+:root {
+  --bg: #15120e;
+  --surface: #211c16;
+  --surface-2: #2b241c;
+  --border: #3a3127;
+  --text: #eee5d3;
+  --text-muted: #b9ab90;
+  --accent: #e0ac4f;
+  --accent-contrast: #1a140b;
+  --ok: #7bd389;
+  --warn: #e0a04a;
+  --off: #8d826d;
+
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --heading-weight: 700;
+  --title-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+  --card-title-size: 1.75rem;
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --page-width: 1120px;
+  --card-min: 300px;
+}
+
+.site-title { font-weight: 600; }
+
+.card__facts,
+.card__flag { display: none; }
+
+.cards__divider {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 12px 0 18px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.75rem;
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.card--featured {
+  grid-column: 1 / -1;
+  min-height: 420px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  border: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.card--featured .card__media {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.card--featured .card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(21 18 14 / 0.05) 15%, rgb(21 18 14 / 0.94) 85%);
+}
+
+.card--featured {
+  display: flex;
+  grid-template-rows: none;
+  isolation: isolate; /* keeps the background image (z-index -1) inside the card */
+  align-content: flex-end;
+}
+
+.card--featured .card__media { z-index: -1; }
+
+.card--featured .card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  flex: 999 1 320px;
+  justify-content: flex-end;
+  padding: 32px;
+}
+
+.card--featured .card__title {
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 3rem);
+  color: #fbf4e4;
+}
+
+.card--featured .card__meta { color: #d4c8b0; }
+.card--featured .card__description { color: #e2d7c0; }
+
+.card--featured .badge--status { background: rgb(21 18 14 / 0.72); color: var(--text); }
+
+.card--featured .card__cta {
+  flex: 0 0 auto;
+  margin: 0 32px 32px;
+  padding: 10px 22px;
+  min-height: 48px;
+  background: #f3ead6;
+  color: var(--accent-contrast);
+}
+
+@media (max-width: 520px) {
+  .card--featured { min-height: 360px; }
+  .card--featured .card__body { padding: 24px 24px 16px; }
+  .card--featured .card__cta { margin: 0 24px 24px; }
+}
+
+.card--featured:hover { outline-color: #f5d89c; }
+.card--featured:has(.card__link:focus-visible) { outline-width: 3px; }
+
+.card--featured .card__more { color: #f5d89c; }
+
+.card--featured .card__body > *,
+.card--featured .card__body > .card__badges { margin: 0; }

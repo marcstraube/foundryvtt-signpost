@@ -1,0 +1,19 @@
+{
+  "name": "foundryvtt-signpost",
+  "version": "0.1.0",
+  "description": "A small, self-hosted status page that shows which world and game system is running on each of your Foundry VTT servers.",
+  "license": "MIT",
+  "author": "Marc Straube",
+  "homepage": "https://github.com/marcstraube/foundryvtt-signpost",
+  "repository": "github:marcstraube/foundryvtt-signpost",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "collect": "node collector/collector.mjs --config config.json",
+    "collect:once": "node collector/collector.mjs --config config.json --once",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

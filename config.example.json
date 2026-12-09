@@ -1,0 +1,36 @@
+{
+  "output": "/var/lib/foundryvtt-signpost/status.json",
+  "stateFile": "/var/lib/foundryvtt-signpost/state.json",
+  "interval": 30,
+  "timeout": 5,
+
+  "site": {
+    "title": "Our game servers",
+    "theme": "night",
+    "language": "en",
+    "logo": "default",
+    "showTitle": true,
+    "favicon": "auto",
+    "updatedFormat": "time",
+    "timeFormat": "auto",
+    "dateFormat": "auto",
+    "linkTarget": "_self",
+    "live": { "requireGm": true, "minPlayers": 1 },
+    "customCss": null,
+    "texts": {}
+  },
+
+  "show": {
+    "description": false,
+    "descriptionLength": 2000,
+    "playerNames": false
+  },
+
+  "adminState": "dim",
+
+  "instances": [
+    { "url": "https://vtt1.example.com" },
+    { "url": "https://vtt2.example.com", "label": "Thursday group" },
+    { "url": "https://vtt-test.example.com", "hidden": true }
+  ]
+}

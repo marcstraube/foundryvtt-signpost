@@ -1,0 +1,465 @@
+/*
+ * foundryvtt-signpost — base styles
+ *
+ * Structure shared by all themes. Themes (themes/*.css) set the variables
+ * below and may change the layout. To customise a theme, prefer overriding
+ * variables in your own custom.css (see "customCss" in config.json).
+ */
+
+@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Signika"; src: url("fonts/signika.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
+:root {
+  /* Colours */
+  --bg: #0e1117;
+  --surface: #161b24;
+  --surface-2: #1d2430;
+  --border: #262e3b;
+  --text: #e6e9ef;
+  --text-muted: #9aa3b2;
+  --accent: #f07b3f;
+  --accent-contrast: #1a0f07;
+  --ok: #4ade80;
+  --warn: #e7b56a;
+  --off: #6f7888;
+
+  /* Typography */
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+  --title-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --card-title-size: 1.5rem;
+
+  /* Shape & layout */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --page-width: 1180px;
+  --gap: 24px;
+  --card-min: 320px;
+  --image-ratio: 16 / 9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html.is-loading body { visibility: hidden; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); }
+
+.page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * 1.25);
+}
+
+/* Header ----------------------------------------------------------------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.site-logo { display: flex; flex: none; color: var(--logo-color, var(--accent)); }
+.site-logo[hidden] { display: none; }
+.site-logo__icon {
+  width: var(--logo-size, 44px);
+  height: var(--logo-size, 44px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-logo__image { height: var(--logo-size, 44px); width: auto; max-width: 60vw; display: block; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-size: var(--title-size);
+  line-height: 1.1;
+}
+
+.site-meta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.is-stale .live-dot { background: var(--warn); }
+
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--warn);
+  color: var(--text);
+}
+
+/* Cards grid ------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+  /* No row gap: it would also open between the (possibly empty) subgrid
+     tracks of a card. Card rows are spaced with margin-bottom instead. */
+  column-gap: var(--gap);
+  row-gap: 0;
+  align-items: stretch;
+}
+
+.cards > * { margin-bottom: var(--gap); }
+
+.cards__divider { display: none; }
+.cards__empty { color: var(--text-muted); }
+
+/*
+ * Cards use CSS subgrid: every card spans the same 10 row tracks, so title,
+ * facts and button line up across a row even when one title wraps.
+ * Track order: media, badges, title, meta, last known, facts, description,
+ * "read more", player names, call to action. Missing parts collapse to zero.
+ */
+.card {
+  position: relative;
+  display: grid;
+  grid-row: span 10;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.card:hover { border-color: var(--accent); }
+.card:has(.card__link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* The title link covers the whole card ("stretched link"). */
+.card__link { color: inherit; text-decoration: none; outline: none; }
+.card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card--featured { border: 2px solid var(--accent); }
+.card--offline { border-style: dashed; }
+body[data-admin-state="dim"] .card--admin,
+.card--offline { opacity: 0.72; }
+body[data-admin-state="dim"] .card--admin:hover,
+.card--offline:hover { opacity: 1; }
+
+.card__media {
+  position: relative;
+  aspect-ratio: var(--image-ratio);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.card__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.card__media--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--off);
+}
+
+.card__placeholder { width: 44px; height: 44px; }
+
+.card__flag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The body only groups content for themes that need it (list rows, hero). */
+.card__body { display: contents; }
+.card .card__body > * { margin: 10px 20px 0; min-width: 0; }
+.card .card__body > .card__badges { margin-top: 20px; }
+
+.card__media       { grid-row: 1; }
+.card__badges      { grid-row: 2; }
+.card__title       { grid-row: 3; }
+.card__meta        { grid-row: 4; }
+.card__last        { grid-row: 5; }
+.card__facts       { grid-row: 6; align-self: start; }
+.card__description { grid-row: 7; }
+.card__more        { grid-row: 8; }
+.card__players     { grid-row: 9; }
+.card__cta         { grid-row: 10; align-self: end; }
+
+/* Fallback for browsers without subgrid: a plain column. */
+@supports not (grid-template-rows: subgrid) {
+  .card { display: flex; flex-direction: column; }
+  .card__cta { margin-top: auto; }
+}
+
+.card__badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.badge--session { background: var(--accent); color: var(--accent-contrast); }
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); flex: none; }
+.badge--online .status-dot { background: var(--ok); }
+.badge--admin .status-dot { background: var(--warn); }
+
+.card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-size: var(--card-title-size);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--title-lines, 3);
+  line-clamp: var(--title-lines, 3);
+  overflow: hidden;
+}
+
+.card__more {
+  position: relative;
+  z-index: 2;
+  justify-self: start;
+  align-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.card__more[hidden] { display: none; }
+.card__more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card__meta, .card__last, .card__players {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.card__description {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--description-lines, 4);
+  line-clamp: var(--description-lines, 4);
+  overflow: hidden;
+}
+
+.card__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fact { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.fact dt { font-size: 0.75rem; color: var(--text-muted); }
+.fact dd { margin: 2px 0 0; font-size: 1rem; font-weight: 600; text-wrap: balance; }
+
+.card__cta {
+  margin: 16px 20px 20px;
+  min-height: 46px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.card--featured .card__cta { background: var(--accent); color: var(--accent-contrast); }
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card__placeholder { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Details dialog --------------------------------------------------------- */
+
+.details {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.details::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(2px); }
+body:has(.details[open]) { overflow: hidden; }
+
+.details__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #ffffff;
+  cursor: pointer;
+}
+.details__close .icon { width: 20px; height: 20px; }
+.details__close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.details__media { aspect-ratio: 16 / 7; }
+
+.details__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.details__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-size: calc(var(--card-title-size) * 1.25);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.details__description {
+  margin: 4px 0 0;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.details__description--rich { white-space: normal; }
+.details__description--rich > :first-child { margin-top: 0; }
+.details__description--rich > :last-child { margin-bottom: 0; }
+.details__description--rich p { margin: 0 0 0.9em; }
+.details__description--rich :is(h3, h4, h5) {
+  margin: 1.2em 0 0.4em;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+}
+.details__description--rich h3 { font-size: 1.25rem; }
+.details__description--rich h4 { font-size: 1.1rem; }
+.details__description--rich h5 { font-size: 1rem; }
+.details__description--rich :is(ul, ol) { margin: 0 0 0.9em; padding-left: 1.4em; }
+.details__description--rich blockquote {
+  margin: 0 0 0.9em;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--accent);
+  color: var(--text-muted);
+  font-style: italic;
+}
+.details__description--rich hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+.details__description--rich a { color: var(--accent); text-underline-offset: 3px; }
+
+.details .card__cta {
+  align-self: flex-start;
+  margin: 8px 0 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+@media (max-width: 520px) {
+  .details .card__cta { align-self: stretch; }
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+.site-footer { font-size: 0.8125rem; color: var(--text-muted); }
+.site-footer a { color: inherit; }
+
+@media (max-width: 520px) {
+  .card__media--empty { aspect-ratio: 16 / 5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
